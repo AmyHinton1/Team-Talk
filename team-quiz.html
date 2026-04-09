@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Personality Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;color:#111;background:#f5f5f5;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem}
+.card{background:#fff;border-radius:16px;border:1px solid #e5e5e5;padding:2rem;width:100%;max-width:560px}
+.screen{display:none}
+.screen.active{display:block}
+.prog-bar{height:4px;background:#e5e5e5;border-radius:2px;margin-bottom:1.5rem}
+.prog-fill{height:4px;background:#534AB7;border-radius:2px;transition:width 0.3s}
+.q-label{font-size:12px;color:#666;margin-bottom:0.5rem}
+.q-text{font-size:20px;font-weight:500;margin-bottom:1.25rem;line-height:1.4}
+.options{display:flex;flex-direction:column;gap:10px;margin-bottom:1.5rem}
+.opt{padding:12px 16px;border:1px solid #ddd;border-radius:8px;cursor:pointer;font-size:15px;text-align:left;background:#fff;color:#111;transition:border-color 0.15s,background 0.15s}
+.opt:hover{background:#f5f5f5}
+.opt.selected{border-color:#534AB7;background:#EEEDFE;color:#3C3489}
+.nav{display:flex;justify-content:space-between;align-items:center}
+.btn{padding:10px 22px;border:1px solid #ddd;border-radius:8px;cursor:pointer;font-size:14px;background:#fff;color:#111}
+.btn:hover{background:#f5f5f5}
+.btn.primary{background:#534AB7;color:#fff;border-color:#534AB7}
+.btn.primary:hover{background:#3C3489}
+.btn:disabled{opacity:0.35;cursor:not-allowed}
+.name-wrap{text-align:center}
+.name-wrap h2{font-size:24px;font-weight:500;margin-bottom:0.5rem}
+.name-wrap p{font-size:15px;color:#666;margin-bottom:1.75rem;line-height:1.6}
+.name-wrap input{width:100%;padding:10px 14px;border:1px solid #ddd;border-radius:8px;font-size:16px;margin-bottom:1rem;outline:none}
+.name-wrap input:focus{border-color:#534AB7}
+.results-header{text-align:center;margin-bottom:1.5rem}
+.results-header h2{font-size:22px;font-weight:500;margin-bottom:0.25rem}
+.results-header p{font-size:14px;color:#666}
+.type-card{border-radius:12px;padding:1.25rem;margin-bottom:1.5rem;text-align:center;border:1px solid #e5e5e5;background:#f9f9f9}
+.type-card .type-label{font-size:12px;color:#666;margin-bottom:0.25rem}
+.type-card .type-name{font-size:20px;font-weight:500;margin-bottom:0.5rem}
+.type-card .type-desc{font-size:13px;color:#555;line-height:1.5}
+.legend{display:flex;gap:1rem;justify-content:center;margin-bottom:1.25rem;font-size:13px;color:#666}
+.legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle}
+.chart-block{margin-bottom:1.25rem}
+.chart-q{font-size:13px;font-weight:500;color:#666;margin-bottom:0.75rem;line-height:1.4}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.bar-label{font-size:13px;color:#111;flex:0 0 150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-wrap{flex:1;background:#eee;border-radius:3px;height:22px;overflow:hidden}
+.bar-fill{height:22px;border-radius:3px;background:#534AB7;transition:width 0.6s ease;display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
+.bar-fill.you{background:#1D9E75}
+.bar-val{font-size:11px;font-weight:500;color:#fff;white-space:nowrap}
+.bar-val-out{font-size:12px;color:#666;min-width:34px;text-align:right}
+.divider{border:none;border-top:1px solid #eee;margin:1.25rem 0}
+.section-title{font-size:12px;font-weight:500;color:#888;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:1rem}
+.admin-link{text-align:center;margin-top:0.5rem}
+.admin-link button{font-size:13px;color:#888;background:none;border:none;cursor:pointer;text-decoration:underline}
+.admin-list-item{padding:6px 0;border-bottom:1px solid #eee;font-size:14px}
+.btn-danger{color:#A32D2D;border-color:#A32D2D}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div id="screen-name" class="screen active">
+    <div class="name-wrap">
+      <h2>Team personality quiz</h2>
+      <p>10 quick questions about how you think, work, and thrive. Your results are pooled with the team so you can see what you have in common — and where you differ.</p>
+      <input type="text" id="name-input" placeholder="Your first name" maxlength="30"/>
+      <button class="btn primary" style="width:100%" onclick="startQuiz()">Start quiz</button>
+    </div>
+  </div>
+
+  <div id="screen-quiz" class="screen">
+    <div class="prog-bar"><div class="prog-fill" id="prog"></div></div>
+    <div class="q-label" id="q-label">Question 1 of 10</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="opts"></div>
+    <div class="nav">
+      <button class="btn" id="back-btn" onclick="goBack()">Back</button>
+      <button class="btn primary" id="next-btn" onclick="goNext()" disabled>Next</button>
+    </div>
+  </div>
+
+  <div id="screen-results" class="screen">
+    <div class="results-header">
+      <h2>Team results</h2>
+      <p id="tally-text"></p>
+    </div>
+    <div class="type-card">
+      <div class="type-label">Your personality type</div>
+      <div class="type-name" id="your-type"></div>
+      <div class="type-desc" id="your-desc"></div>
+    </div>
+    <div class="legend">
+      <span><span class="legend-dot" style="background:#534AB7"></span>Team</span>
+      <span><span class="legend-dot" style="background:#1D9E75"></span>You</span>
+    </div>
+    <div class="section-title">Question breakdown</div>
+    <div id="charts"></div>
+    <hr class="divider">
+    <div class="admin-link"><button onclick="showAdmin()">Admin / reset</button></div>
+  </div>
+
+  <div id="screen-admin" class="screen">
+    <h2 style="font-size:18px;font-weight:500;margin-bottom:1rem">Admin</h2>
+    <p style="font-size:14px;color:#666;margin-bottom:1.25rem;line-height:1.6">Responses are saved in this browser. Export as CSV to share results elsewhere.</p>
+    <div id="admin-list" style="margin-bottom:1.5rem"></div>
+    <div class="btn-row">
+      <button class="btn" onclick="exportCSV()">Export CSV</button>
+      <button class="btn btn-danger" onclick="clearData()">Clear all</button>
+      <button class="btn" onclick="showResults()">Back to results</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  {q:"I do my best thinking when...",opts:["I'm alone with no interruptions","I'm bouncing ideas off others","I have a clear deadline pushing me","I've had time to sleep on it"]},
+  {q:"When I join a new project, I naturally...",opts:["Map out the full plan first","Jump in and figure it out as I go","Look for who needs what and help them","Find the gaps nobody else noticed"]},
+  {q:"I feel most energised at work when...",opts:["I finish something completely","I'm in a great conversation","I crack a tricky problem","I'm learning something brand new"]},
+  {q:"My friends would say I'm the person who...",opts:["Keeps everyone organised","Lifts the mood in the room","Asks the hard questions","Always has a backup plan"]},
+  {q:"When something goes wrong, I tend to...",opts:["Fix it quietly and explain later","Talk it through with someone","Dig into what caused it","Write a process so it can't happen again"]},
+  {q:"My ideal work environment is...",opts:["Quiet, structured, and predictable","Collaborative and full of chat","Fast-paced with constant variety","Flexible but with clear outcomes"]},
+  {q:"When I have a big task to do, I...",opts:["Break it into a detailed step-by-step plan","Start talking it through with someone","Dive straight in and adapt as I go","Sit quietly and think it through first"]},
+  {q:"In meetings, I'm usually the one who...",opts:["Takes notes and tracks actions","Keeps the energy up and gets people talking","Cuts to the point and drives decisions","Asks the question nobody else thought to ask"]},
+  {q:"The kind of feedback I actually appreciate is...",opts:["Specific, written, and detailed","Honest but delivered warmly in person","Direct and to the point — just tell me","Big picture — what's working and what isn't"]},
+  {q:"At the end of a good workday, I feel satisfied because...",opts:["I ticked everything off my list","I connected with people and helped someone","I moved something important forward","I figured something out that had me stumped"]}
+];
+
+const TYPES = {
+  T:{name:"The Deep Thinker",desc:"You do your best work in focused solitude. You're thorough, methodical, and the person the team relies on to actually read the fine print."},
+  C:{name:"The Connector",desc:"You thrive on people and conversation. You're the one who builds morale, spots when someone's struggling, and makes collaboration feel easy."},
+  D:{name:"The Driver",desc:"You're action-oriented and thrive under pressure. You cut through noise, make decisions, and pull the team forward when momentum stalls."},
+  E:{name:"The Explorer",desc:"You love the edges of problems — the unknown, the untested, the unconventional. You ask the questions that make everyone else rethink their assumptions."}
+};
+
+const MAP=[["T","C","D","E"],["T","D","C","E"],["T","C","D","E"],["T","C","D","E"],["D","C","E","T"],["T","C","D","E"],["T","C","D","E"],["T","C","D","E"],["T","C","D","E"],["T","C","D","E"]];
+
+let currentQ=0,answers=[],userName="";
+const KEY="team_quiz_v2";
+
+function getResponses(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch{return[]}}
+function saveResponse(name,ans,type){const r=getResponses();r.push({name,ans,type,ts:Date.now()});localStorage.setItem(KEY,JSON.stringify(r))}
+function clearData(){if(confirm("Delete all responses?")){localStorage.removeItem(KEY);showResults()}}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+id).classList.add('active')}
+
+function startQuiz(){
+  userName=(document.getElementById('name-input').value||'').trim();
+  if(!userName){document.getElementById('name-input').focus();return}
+  currentQ=0;answers=[];renderQ();show('quiz');
+}
+
+function renderQ(){
+  const q=QUESTIONS[currentQ];
+  document.getElementById('q-label').textContent=`Question ${currentQ+1} of ${QUESTIONS.length}`;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('prog').style.width=`${(currentQ/QUESTIONS.length)*100}%`;
+  const opts=document.getElementById('opts');
+  opts.innerHTML='';
+  q.opts.forEach(o=>{
+    const b=document.createElement('button');
+    b.className='opt'+(answers[currentQ]===o?' selected':'');
+    b.textContent=o;
+    b.onclick=()=>selectOpt(o,b);
+    opts.appendChild(b);
+  });
+  document.getElementById('next-btn').disabled=!answers[currentQ];
+  document.getElementById('back-btn').disabled=currentQ===0;
+  document.getElementById('next-btn').textContent=currentQ===QUESTIONS.length-1?'See my results':'Next';
+}
+
+function selectOpt(val,el){
+  answers[currentQ]=val;
+  document.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('next-btn').disabled=false;
+}
+
+function goNext(){if(!answers[currentQ])return;if(currentQ<QUESTIONS.length-1){currentQ++;renderQ();}else{submitQuiz();}}
+function goBack(){if(currentQ>0){currentQ--;renderQ();}}
+
+function getType(ans){
+  const score={T:0,C:0,D:0,E:0};
+  ans.forEach((a,qi)=>{const idx=QUESTIONS[qi].opts.indexOf(a);if(idx>=0)score[MAP[qi][idx]]++;});
+  return Object.entries(score).sort((a,b)=>b[1]-a[1])[0][0];
+}
+
+function submitQuiz(){
+  const type=getType(answers);
+  saveResponse(userName,answers,type);
+  showResults(type);
+}
+
+function showResults(myType){
+  show('results');
+  const responses=getResponses();
+  document.getElementById('tally-text').textContent=`${responses.length} team member${responses.length!==1?'s':''} completed`;
+  const latest=responses[responses.length-1];
+  const typeKey=myType||latest?.type||'T';
+  const typeInfo=TYPES[typeKey]||TYPES.T;
+  document.getElementById('your-type').textContent=typeInfo.name;
+  document.getElementById('your-desc').textContent=typeInfo.desc;
+  const charts=document.getElementById('charts');
+  charts.innerHTML='';
+  const total=responses.length||1;
+  QUESTIONS.forEach((q,qi)=>{
+    const block=document.createElement('div');
+    block.className='chart-block';
+    const qLabel=document.createElement('div');
+    qLabel.className='chart-q';
+    qLabel.textContent=`${qi+1}. ${q.q}`;
+    block.appendChild(qLabel);
+    const myAns=latest?.ans?.[qi]||null;
+    q.opts.forEach(opt=>{
+      const count=responses.filter(r=>r.ans&&r.ans[qi]===opt).length;
+      const pct=Math.round((count/total)*100);
+      const isYou=opt===myAns;
+      const row=document.createElement('div');row.className='bar-row';
+      const lbl=document.createElement('div');lbl.className='bar-label';lbl.textContent=opt;lbl.title=opt;
+      const wrap=document.createElement('div');wrap.className='bar-wrap';
+      const fill=document.createElement('div');fill.className='bar-fill'+(isYou?' you':'');fill.style.width=pct+'%';
+      const val=document.createElement('span');val.className='bar-val';if(pct>=18)val.textContent=pct+'%';
+      fill.appendChild(val);
+      const valOut=document.createElement('span');valOut.className='bar-val-out';if(pct<18)valOut.textContent=pct+'%';
+      wrap.appendChild(fill);row.appendChild(lbl);row.appendChild(wrap);row.appendChild(valOut);block.appendChild(row);
+    });
+    charts.appendChild(block);
+    if(qi<QUESTIONS.length-1){const d=document.createElement('hr');d.className='divider';d.style.margin='1rem 0';charts.appendChild(d);}
+  });
+}
+
+function showAdmin(){
+  show('admin');
+  const responses=getResponses();
+  const list=document.getElementById('admin-list');
+  if(!responses.length){list.innerHTML='<p style="color:#888">No responses yet.</p>';return}
+  list.innerHTML=responses.map((r,i)=>`<div class="admin-list-item">${i+1}. <strong>${r.name}</strong> — ${TYPES[r.type]?.name||r.type}</div>`).join('');
+}
+
+function exportCSV(){
+  const responses=getResponses();
+  if(!responses.length){alert('No responses yet.');return}
+  const headers=['Name','Type',...QUESTIONS.map((_,i)=>`Q${i+1}`)];
+  const rows=responses.map(r=>[r.name,TYPES[r.type]?.name||r.type,...(r.ans||[])].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
+  const csv=[headers.join(','),...rows].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='team_quiz_results.csv';a.click();
+}
+
+document.getElementById('name-input').addEventListener('keydown',e=>{if(e.key==='Enter')startQuiz()});
+</script>
+</body>
+</html>
